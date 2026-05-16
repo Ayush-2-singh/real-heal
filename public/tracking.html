@@ -1,0 +1,463 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Live Patient Tracking — HealDotIndia</title>
+<meta name="description" content="Real-time patient tracking from airport to recovery. Families track their loved one's journey in India securely and instantly.">
+<link rel="canonical" href="https://www.healdotindia.com/tracking.html">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.19.0/tabler-icons.min.css">
+<style>
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
+:root{--navy:#0A2647;--gold:#D4A017;--gold-light:#F5E6B8;--cream:#FAFAF7;--white:#fff;--text:#1A1A2E;--muted:#5A6070;--border:#E8E8E0;--success:#0F6E56}
+html{scroll-behavior:smooth}
+body{font-family:'DM Sans',sans-serif;color:var(--text);background:var(--cream);overflow-x:hidden;min-height:100vh}
+a{text-decoration:none;color:inherit}
+
+nav{position:fixed;top:0;width:100%;z-index:1000;background:rgba(10,38,71,0.97);backdrop-filter:blur(12px);border-bottom:1px solid rgba(212,160,23,0.18)}
+.nav-inner{max-width:1200px;margin:auto;padding:0 2rem;display:flex;align-items:center;justify-content:space-between;height:70px}
+.logo{font-family:'Playfair Display',serif;font-size:1.4rem;color:#fff;font-weight:700}
+.logo span{color:var(--gold)}
+.back-btn{display:flex;align-items:center;gap:0.5rem;color:rgba(255,255,255,0.7);font-size:0.88rem;transition:color 0.2s}
+.back-btn:hover{color:var(--gold)}
+
+.hero{padding:110px 2rem 50px;background:linear-gradient(135deg,#071c38 0%,var(--navy) 50%,#16345a 100%);position:relative;overflow:hidden}
+.hero::before{content:'';position:absolute;top:-20%;right:-10%;width:500px;height:500px;background:radial-gradient(circle,rgba(212,160,23,0.09),transparent 70%);pointer-events:none}
+.hero-inner{max-width:840px;margin:auto;text-align:center}
+.live-badge{display:inline-flex;align-items:center;gap:0.5rem;background:rgba(15,110,86,0.15);border:1px solid rgba(15,110,86,0.3);color:#4ade80;padding:0.4rem 1.2rem;border-radius:20px;font-size:0.78rem;font-weight:600;letter-spacing:0.06em;text-transform:uppercase;margin-bottom:1.5rem}
+.live-dot{width:7px;height:7px;border-radius:50%;background:#4ade80;animation:pulse 1.5s infinite}
+@keyframes pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:0.5;transform:scale(0.8)}}
+.hero h1{font-family:'Playfair Display',serif;font-size:clamp(1.8rem,4vw,2.8rem);color:#fff;line-height:1.2;margin-bottom:1rem}
+.hero h1 em{color:var(--gold);font-style:normal}
+.hero p{color:rgba(255,255,255,0.68);font-size:1rem;line-height:1.72;max-width:540px;margin:0 auto;font-weight:300}
+
+.main-wrap{max-width:860px;margin:-36px auto 80px;padding:0 2rem;position:relative;z-index:10}
+
+/* VIEW SELECTOR */
+.view-selector{display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin-bottom:2rem}
+.view-btn{background:var(--white);border:1.5px solid var(--border);border-radius:14px;padding:1.5rem;cursor:pointer;text-align:center;transition:all 0.25s;font-family:'DM Sans',sans-serif}
+.view-btn:hover{border-color:var(--gold)}
+.view-btn.active{border-color:var(--gold);background:var(--gold-light)}
+.view-btn i{font-size:2rem;color:var(--navy);display:block;margin-bottom:0.5rem}
+.view-btn strong{display:block;font-size:1rem;color:var(--navy);margin-bottom:0.25rem}
+.view-btn span{font-size:0.8rem;color:var(--muted);font-weight:300}
+
+.card{background:var(--white);border:1px solid var(--border);border-radius:20px;overflow:hidden;box-shadow:0 12px 48px rgba(10,38,71,0.08)}
+.card-header{padding:1.75rem 2rem;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:1rem}
+.card-header i{font-size:1.5rem;color:var(--gold)}
+.card-header h2{font-family:'Playfair Display',serif;font-size:1.3rem;color:var(--navy)}
+.card-body{padding:2rem}
+
+/* PATIENT VIEW */
+.name-input-group{display:flex;gap:0.75rem;margin-bottom:1.5rem}
+.name-input-group input{flex:1;border:1.5px solid var(--border);border-radius:10px;padding:0.85rem 1rem;font-size:0.95rem;font-family:'DM Sans',sans-serif;color:var(--text);background:var(--cream);transition:border-color 0.2s}
+.name-input-group input:focus{outline:none;border-color:var(--navy)}
+.start-btn{background:var(--gold);color:var(--navy);border:none;padding:0.85rem 1.5rem;border-radius:10px;font-weight:700;font-size:0.9rem;font-family:'DM Sans',sans-serif;cursor:pointer;white-space:nowrap;transition:all 0.22s}
+.start-btn:hover{background:#c4910f;transform:translateY(-1px)}
+
+.session-panel{display:none}
+.session-panel.show{display:block}
+.tracking-link-box{background:var(--cream);border:1px solid var(--border);border-radius:10px;padding:1.1rem 1.25rem;margin-bottom:1.5rem;display:flex;align-items:center;justify-content:space-between;gap:0.75rem;flex-wrap:wrap}
+.tracking-link-box span{font-size:0.88rem;color:var(--muted);font-weight:300}
+.tracking-link-box strong{color:var(--navy);font-weight:600;word-break:break-all}
+.copy-btn{background:var(--navy);color:white;border:none;padding:0.5rem 1rem;border-radius:7px;font-size:0.8rem;cursor:pointer;white-space:nowrap;transition:all 0.2s;font-family:'DM Sans',sans-serif}
+.copy-btn:hover{background:#16345a}
+
+.status-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:0.75rem;margin-bottom:1.5rem}
+.status-opt{background:var(--cream);border:2px solid var(--border);border-radius:10px;padding:0.9rem 0.75rem;text-align:center;cursor:pointer;transition:all 0.22s}
+.status-opt:hover{border-color:var(--gold)}
+.status-opt.selected{border-color:var(--gold);background:var(--gold-light)}
+.status-opt i{font-size:1.3rem;color:var(--navy);display:block;margin-bottom:0.3rem}
+.status-opt span{font-size:0.78rem;color:var(--navy);font-weight:500}
+.update-btn{width:100%;background:var(--navy);color:white;border:none;padding:1rem;border-radius:10px;font-weight:600;font-size:0.95rem;font-family:'DM Sans',sans-serif;cursor:pointer;transition:all 0.22s;display:flex;align-items:center;justify-content:center;gap:0.5rem;margin-top:0.5rem}
+.update-btn:hover{background:#16345a}
+.update-msg{text-align:center;font-size:0.85rem;color:var(--success);margin-top:0.75rem;min-height:1.2em}
+
+/* FAMILY VIEW */
+.lookup-group{display:flex;gap:0.75rem;margin-bottom:1rem}
+.lookup-group input{flex:1;border:1.5px solid var(--border);border-radius:10px;padding:0.85rem 1rem;font-size:0.95rem;font-family:'DM Sans',sans-serif;color:var(--text);background:var(--cream);text-transform:uppercase;letter-spacing:0.08em;transition:border-color 0.2s}
+.lookup-group input:focus{outline:none;border-color:var(--navy)}
+.lookup-btn{background:var(--gold);color:var(--navy);border:none;padding:0.85rem 1.5rem;border-radius:10px;font-weight:700;font-size:0.9rem;font-family:'DM Sans',sans-serif;cursor:pointer;white-space:nowrap;transition:all 0.22s}
+.lookup-btn:hover{background:#c4910f}
+.lookup-hint{font-size:0.8rem;color:var(--muted);font-weight:300;margin-bottom:1.5rem}
+
+.tracking-panel{display:none}
+.tracking-panel.show{display:block}
+.patient-status-header{background:var(--navy);padding:1.5rem 2rem;margin:-2rem -2rem 2rem;display:flex;align-items:center;gap:1rem}
+.patient-avatar{width:48px;height:48px;border-radius:50%;background:var(--gold);display:flex;align-items:center;justify-content:center;font-family:'Playfair Display',serif;font-weight:700;color:var(--navy);font-size:1.2rem;flex-shrink:0}
+.patient-info .p-name{color:white;font-weight:600;font-size:1.05rem}
+.patient-info .p-last{color:rgba(255,255,255,0.55);font-size:0.8rem;margin-top:2px}
+.current-status{background:rgba(212,160,23,0.12);border:1px solid rgba(212,160,23,0.3);border-radius:10px;padding:1.2rem 1.5rem;display:flex;align-items:center;gap:1rem;margin-bottom:1.5rem}
+.cs-icon{font-size:2rem;color:var(--gold)}
+.cs-label{font-size:0.72rem;color:var(--muted);text-transform:uppercase;letter-spacing:0.06em;margin-bottom:0.25rem}
+.cs-status{font-family:'Playfair Display',serif;font-size:1.5rem;color:var(--navy);font-weight:700}
+.reassure{background:rgba(15,110,86,0.07);border:1px solid rgba(15,110,86,0.2);border-radius:10px;padding:1rem 1.25rem;margin-bottom:1.5rem;display:flex;align-items:center;gap:0.75rem;color:var(--success);font-size:0.9rem;font-weight:500}
+.reassure i{font-size:1.3rem;flex-shrink:0}
+
+/* MILESTONE JOURNEY */
+.journey{margin-bottom:1.5rem}
+.journey h4{font-size:0.8rem;font-weight:500;color:var(--muted);text-transform:uppercase;letter-spacing:0.08em;margin-bottom:1rem}
+.milestones{display:flex;flex-direction:column;gap:0;position:relative}
+.milestone{display:flex;align-items:flex-start;gap:1rem;padding:0.6rem 0;position:relative}
+.milestone::before{content:'';position:absolute;left:15px;top:30px;bottom:-8px;width:2px;background:var(--border);z-index:0}
+.milestone:last-child::before{display:none}
+.ms-dot{width:32px;height:32px;border-radius:50%;border:2px solid var(--border);background:var(--white);display:flex;align-items:center;justify-content:center;flex-shrink:0;z-index:1;transition:all 0.3s}
+.ms-dot i{font-size:0.9rem;color:var(--muted)}
+.milestone.done .ms-dot{border-color:var(--success);background:rgba(15,110,86,0.1)}
+.milestone.done .ms-dot i{color:var(--success)}
+.milestone.current .ms-dot{border-color:var(--gold);background:var(--gold);animation:glowDot 2s infinite}
+.milestone.current .ms-dot i{color:var(--navy)}
+@keyframes glowDot{0%,100%{box-shadow:0 0 0 0 rgba(212,160,23,0.4)}50%{box-shadow:0 0 0 8px rgba(212,160,23,0)}}
+.ms-info{padding-top:4px}
+.ms-label{font-size:0.9rem;font-weight:500;color:var(--muted)}
+.milestone.done .ms-label,.milestone.current .ms-label{color:var(--navy);font-weight:600}
+.ms-time{font-size:0.75rem;color:var(--muted);margin-top:2px}
+
+/* HISTORY */
+.history{border:1px solid var(--border);border-radius:10px;overflow:hidden}
+.history-header{padding:0.85rem 1rem;background:var(--cream);border-bottom:1px solid var(--border);font-size:0.8rem;font-weight:500;color:var(--navy)}
+.history-list{max-height:200px;overflow-y:auto}
+.history-item{display:flex;align-items:center;gap:0.75rem;padding:0.7rem 1rem;border-bottom:1px solid var(--border)}
+.history-item:last-child{border:none}
+.history-item .h-time{font-size:0.75rem;color:var(--muted);width:50px;flex-shrink:0}
+.history-item .h-status{font-size:0.85rem;color:var(--navy);font-weight:500}
+
+.emergency-btn{width:100%;margin-top:1.5rem;background:transparent;border:1.5px solid rgba(226,75,74,0.3);color:#e24b4a;padding:0.85rem;border-radius:10px;font-family:'DM Sans',sans-serif;font-size:0.9rem;font-weight:500;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:0.5rem;transition:all 0.22s}
+.emergency-btn:hover{background:rgba(226,75,74,0.05);border-color:#e24b4a}
+
+.lookup-error{font-size:0.88rem;color:#e24b4a;margin-top:0.5rem;display:none}
+
+.status-icons={
+  'Landed':'ti-plane-arrival',
+  'In Arrivals':'ti-door-enter',
+  'In Transfer':'ti-car',
+  'At Hospital':'ti-building-hospital',
+  'In Ward':'ti-bed',
+  'In Surgery':'ti-heart-rate-monitor',
+  'In Recovery':'ti-activity'
+}
+
+@media(max-width:600px){
+  .view-selector{grid-template-columns:1fr}
+  .status-grid{grid-template-columns:1fr 1fr}
+  .name-input-group,.lookup-group{flex-direction:column}
+  .start-btn,.lookup-btn{width:100%}
+}
+</style>
+</head>
+<body>
+<nav>
+  <div class="nav-inner">
+    <a href="index.html" class="logo">Heal<span>Dot</span>India</a>
+    <a href="index.html" class="back-btn"><i class="ti ti-arrow-left"></i> Back to Main Site</a>
+  </div>
+</nav>
+
+<div class="hero">
+  <div class="hero-inner">
+    <div class="live-badge"><span class="live-dot"></span>Live Tracking Active</div>
+    <h1>Know Where Your<br><em>Loved One Is, Always</em></h1>
+    <p>Real-time patient status from airport arrival through surgery and recovery. Family sees every update instantly from anywhere in the world.</p>
+  </div>
+</div>
+
+<div class="main-wrap">
+  <div class="view-selector">
+    <button class="view-btn active" id="btn-patient" onclick="showView('patient')">
+      <i class="ti ti-user-check"></i>
+      <strong>I am the Patient</strong>
+      <span>Share your live status with family</span>
+    </button>
+    <button class="view-btn" id="btn-family" onclick="showView('family')">
+      <i class="ti ti-eye"></i>
+      <strong>I am a Family Member</strong>
+      <span>Track your loved one's journey</span>
+    </button>
+  </div>
+
+  <!-- PATIENT VIEW -->
+  <div id="patient-view">
+    <div class="card">
+      <div class="card-header">
+        <i class="ti ti-map-pin-filled"></i>
+        <div><h2>Patient Tracking</h2><p style="color:var(--muted);font-size:0.85rem;font-weight:300">Start tracking to share your live status with family</p></div>
+      </div>
+      <div class="card-body">
+        <div id="patient-setup">
+          <p style="font-size:0.9rem;color:var(--muted);margin-bottom:1rem;font-weight:300">Enter your name to generate a secure tracking link. Share it with family so they can follow your journey in real-time.</p>
+          <div class="name-input-group">
+            <input type="text" id="patient-name" placeholder="Your full name (e.g. John Smith)" maxlength="60">
+            <button class="start-btn" onclick="startTracking()"><i class="ti ti-broadcast"></i> Start Tracking</button>
+          </div>
+          <div id="setup-error" style="color:#e24b4a;font-size:0.85rem;margin-top:0.5rem;display:none"></div>
+        </div>
+
+        <div class="session-panel" id="patient-session">
+          <div class="tracking-link-box">
+            <div>
+              <span>Family tracking link:</span><br>
+              <strong id="track-link">—</strong>
+            </div>
+            <button class="copy-btn" onclick="copyLink()"><i class="ti ti-copy"></i> Copy Link</button>
+          </div>
+          <p style="font-size:0.9rem;color:var(--navy);font-weight:600;margin-bottom:1rem">Update your current status:</p>
+          <div class="status-grid" id="status-grid">
+            <div class="status-opt selected" data-status="Landed" onclick="selectStatus(this)"><i class="ti ti-plane-arrival"></i><span>Landed</span></div>
+            <div class="status-opt" data-status="In Arrivals" onclick="selectStatus(this)"><i class="ti ti-door-enter"></i><span>In Arrivals</span></div>
+            <div class="status-opt" data-status="In Transfer" onclick="selectStatus(this)"><i class="ti ti-car"></i><span>In Transfer</span></div>
+            <div class="status-opt" data-status="At Hospital" onclick="selectStatus(this)"><i class="ti ti-building-hospital"></i><span>At Hospital</span></div>
+            <div class="status-opt" data-status="In Ward" onclick="selectStatus(this)"><i class="ti ti-bed"></i><span>In Ward</span></div>
+            <div class="status-opt" data-status="In Surgery" onclick="selectStatus(this)"><i class="ti ti-heart-rate-monitor"></i><span>In Surgery</span></div>
+            <div class="status-opt" data-status="In Recovery" onclick="selectStatus(this)"><i class="ti ti-activity"></i><span>In Recovery</span></div>
+            <div class="status-opt" data-status="Discharged" onclick="selectStatus(this)"><i class="ti ti-home"></i><span>Discharged</span></div>
+          </div>
+          <button class="update-btn" onclick="sendUpdate()"><i class="ti ti-send"></i> Send Update to Family</button>
+          <div class="update-msg" id="update-msg"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- FAMILY VIEW -->
+  <div id="family-view" style="display:none">
+    <div class="card">
+      <div class="card-header">
+        <i class="ti ti-eye"></i>
+        <div><h2>Track Your Loved One</h2><p style="color:var(--muted);font-size:0.85rem;font-weight:300">Enter the tracking code shared by the patient</p></div>
+      </div>
+      <div class="card-body">
+        <div class="lookup-group">
+          <input type="text" id="track-code" placeholder="Enter tracking code (e.g. A3F7K2)" maxlength="8">
+          <button class="lookup-btn" onclick="lookupTracking()"><i class="ti ti-search"></i> Track</button>
+        </div>
+        <div class="lookup-hint">The tracking code was shared by the patient. It looks like: A3F7K2</div>
+        <div class="lookup-error" id="lookup-error"></div>
+
+        <div class="tracking-panel" id="tracking-panel">
+          <div class="patient-status-header">
+            <div class="patient-avatar" id="p-avatar">?</div>
+            <div class="patient-info">
+              <div class="p-name" id="p-name">—</div>
+              <div class="p-last">Last updated: <span id="p-last-update">—</span></div>
+            </div>
+          </div>
+          <div class="reassure"><i class="ti ti-shield-check"></i> Your family member is safe and being cared for by HealDotIndia partner hospitals.</div>
+          <div class="current-status">
+            <div class="cs-icon"><i class="ti ti-map-pin-filled"></i></div>
+            <div>
+              <div class="cs-label">Current Status</div>
+              <div class="cs-status" id="cs-status">—</div>
+            </div>
+          </div>
+          <div class="journey">
+            <h4>Journey Milestones</h4>
+            <div class="milestones" id="milestones"></div>
+          </div>
+          <div class="history">
+            <div class="history-header"><i class="ti ti-history"></i> Status History</div>
+            <div class="history-list" id="history-list"></div>
+          </div>
+          <button class="emergency-btn" onclick="callEmergency()"><i class="ti ti-phone-call"></i> Contact HealDotIndia Emergency Line</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="/api/socket.io.min.js"></script>
+<script>
+  const API_BASE = window.location.pathname.startsWith('/api') ? '/api' : '';
+const STATUSES = ['Landed','In Arrivals','In Transfer','At Hospital','In Ward','In Surgery','In Recovery'];
+const STATUS_ICONS = {
+  'Landed':'ti-plane-arrival','In Arrivals':'ti-door-enter','In Transfer':'ti-car',
+  'At Hospital':'ti-building-hospital','In Ward':'ti-bed','In Surgery':'ti-heart-rate-monitor',
+  'In Recovery':'ti-activity','Discharged':'ti-home'
+};
+
+const socket = io({ path: "/api/socket.io", reconnectionAttempts: 10 });
+let currentSessionId = null;
+let selectedStatus = 'Landed';
+let patientName = '';
+
+socket.on('connect', () => {
+  if (currentSessionId) socket.emit('join-tracking', currentSessionId);
+});
+
+// VIEW TOGGLE
+function showView(v) {
+  document.getElementById('patient-view').style.display = v === 'patient' ? 'block' : 'none';
+  document.getElementById('family-view').style.display = v === 'family' ? 'block' : 'none';
+  document.getElementById('btn-patient').classList.toggle('active', v === 'patient');
+  document.getElementById('btn-family').classList.toggle('active', v === 'family');
+
+  // Check if URL has a tracking code param
+  const params = new URLSearchParams(window.location.search);
+  const code = params.get('code');
+  if (code && v === 'family') {
+    document.getElementById('track-code').value = code.toUpperCase();
+    lookupTracking();
+  }
+}
+
+// Check URL for code on load
+window.addEventListener('load', () => {
+  const params = new URLSearchParams(window.location.search);
+  const code = params.get('code');
+  if (code) { showView('family'); }
+});
+
+// PATIENT FUNCTIONS
+async function startTracking() {
+  const name = document.getElementById('patient-name').value.trim();
+  const errEl = document.getElementById('setup-error');
+  errEl.style.display = 'none';
+  if (!name || name.length < 2) { errEl.textContent = 'Please enter your full name.'; errEl.style.display = 'block'; return; }
+
+  try {
+    const res = await fetch(API_BASE + '/tracking/session', {
+      method: 'POST', headers: {'Content-Type':'application/json'},
+      body: JSON.stringify({ patientName: name })
+    });
+    const data = await res.json();
+    if (data.success) {
+      currentSessionId = data.sessionId;
+      patientName = name;
+      socket.emit('join-tracking', currentSessionId);
+
+      const link = `${window.location.origin}/tracking.html?code=${currentSessionId}`;
+      document.getElementById('track-link').textContent = link;
+      document.getElementById('patient-setup').style.display = 'none';
+      document.getElementById('patient-session').classList.add('show');
+
+      // Auto-update every 30 seconds
+      setInterval(() => { if (currentSessionId) sendSilentUpdate(); }, 30000);
+    } else { errEl.textContent = data.error || 'Failed to start tracking.'; errEl.style.display = 'block'; }
+  } catch { errEl.textContent = 'Network error. Please try again.'; errEl.style.display = 'block'; }
+}
+
+function selectStatus(el) {
+  document.querySelectorAll('.status-opt').forEach(s => s.classList.remove('selected'));
+  el.classList.add('selected');
+  selectedStatus = el.dataset.status;
+}
+
+function sendUpdate() {
+  if (!currentSessionId) return;
+  socket.emit('update-status', { sessionId: currentSessionId, status: selectedStatus, patientName });
+  const msgEl = document.getElementById('update-msg');
+  msgEl.textContent = 'Status updated and family notified — ' + new Date().toLocaleTimeString();
+  msgEl.style.color = 'var(--success)';
+}
+
+function sendSilentUpdate() {
+  if (!currentSessionId) return;
+  socket.emit('update-status', { sessionId: currentSessionId, status: selectedStatus, patientName });
+}
+
+function copyLink() {
+  const link = document.getElementById('track-link').textContent;
+  navigator.clipboard.writeText(link).then(() => {
+    const btn = document.querySelector('.copy-btn');
+    btn.innerHTML = '<i class="ti ti-check"></i> Copied!';
+    setTimeout(() => btn.innerHTML = '<i class="ti ti-copy"></i> Copy Link', 2000);
+  });
+}
+
+// FAMILY FUNCTIONS
+async function lookupTracking() {
+  const code = document.getElementById('track-code').value.trim().toUpperCase();
+  const errEl = document.getElementById('lookup-error');
+  errEl.style.display = 'none';
+  if (!code || code.length < 4) { errEl.textContent = 'Please enter a valid tracking code.'; errEl.style.display = 'block'; return; }
+
+  try {
+    const res = await fetch(`${API_BASE}/tracking/${code}`);
+    const data = await res.json();
+    if (data.success) {
+      displayTracking(data.session, data.events);
+      socket.emit('join-tracking', code);
+      currentSessionId = code;
+    } else { errEl.textContent = data.error || 'Tracking code not found.'; errEl.style.display = 'block'; }
+  } catch { errEl.textContent = 'Network error. Please try again.'; errEl.style.display = 'block'; }
+}
+
+function displayTracking(session, events) {
+  const name = session.patient_name;
+  document.getElementById('p-avatar').textContent = name.charAt(0).toUpperCase();
+  document.getElementById('p-name').textContent = name;
+  document.getElementById('p-last-update').textContent = formatTime(session.updated_at);
+  document.getElementById('cs-status').textContent = session.status;
+  renderMilestones(session.status);
+  renderHistory(events);
+  document.getElementById('tracking-panel').classList.add('show');
+}
+
+function renderMilestones(currentStatus) {
+  const idx = STATUSES.indexOf(currentStatus);
+  const container = document.getElementById('milestones');
+  container.innerHTML = STATUSES.map((s, i) => {
+    let cls = i < idx ? 'done' : i === idx ? 'current' : '';
+    const icon = STATUS_ICONS[s] || 'ti-circle';
+    return `<div class="milestone ${cls}">
+      <div class="ms-dot"><i class="ti ${icon}"></i></div>
+      <div class="ms-info">
+        <div class="ms-label">${s}</div>
+        ${cls === 'current' ? '<div class="ms-time" style="color:var(--gold);font-weight:500">Current location</div>' : ''}
+        ${cls === 'done' ? '<div class="ms-time"><i class="ti ti-check" style="font-size:0.7rem"></i> Completed</div>' : ''}
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function renderHistory(events) {
+  const container = document.getElementById('history-list');
+  if (!events || events.length === 0) { container.innerHTML = '<div class="history-item"><div class="h-status" style="color:var(--muted)">No events yet</div></div>'; return; }
+  container.innerHTML = [...events].reverse().map(e => `
+    <div class="history-item">
+      <div class="h-time">${formatTime(e.created_at)}</div>
+      <div class="h-status">${e.status}</div>
+    </div>
+  `).join('');
+}
+
+function formatTime(dtStr) {
+  try {
+    const d = new Date(dtStr + 'Z');
+    return d.toLocaleTimeString([], { hour:'2-digit', minute:'2-digit' });
+  } catch { return '—'; }
+}
+
+// Live socket updates (family side)
+socket.on('status-update', (data) => {
+  if (data.status) {
+    document.getElementById('cs-status').textContent = data.status;
+    document.getElementById('p-last-update').textContent = formatTime(data.updatedAt);
+    renderMilestones(data.status);
+    // Add to history
+    const hl = document.getElementById('history-list');
+    if (hl) {
+      const item = document.createElement('div');
+      item.className = 'history-item';
+      item.innerHTML = `<div class="h-time">${formatTime(data.updatedAt)}</div><div class="h-status">${data.status}</div>`;
+      hl.insertBefore(item, hl.firstChild);
+    }
+  }
+});
+
+// Auto-refresh family view every 10s
+setInterval(() => {
+  if (currentSessionId && document.getElementById('family-view').style.display !== 'none') {
+    fetch(`${API_BASE}/tracking/${currentSessionId}`).then(r => r.json()).then(data => {
+      if (data.success) displayTracking(data.session, data.events);
+    }).catch(() => {});
+  }
+}, 10000);
+
+function callEmergency() {
+  window.location.href = 'tel:+918318465090';
+}
+</script>
+</body>
+</html>

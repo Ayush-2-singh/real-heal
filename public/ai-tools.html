@@ -1,0 +1,556 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI Medical Advisor — HealDotIndia</title>
+<meta name="description" content="AI-powered treatment recommender. Describe your condition, get instant hospital matches, cost estimates, and travel plan for India.">
+<link rel="canonical" href="https://www.healdotindia.com/ai-tools.html">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.19.0/tabler-icons.min.css">
+<style>
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
+:root{--navy:#0A2647;--gold:#D4A017;--gold-light:#F5E6B8;--cream:#FAFAF7;--white:#fff;--text:#1A1A2E;--muted:#5A6070;--border:#E8E8E0;--success:#0F6E56;--danger:#e24b4a}
+html{scroll-behavior:smooth}
+body{font-family:'DM Sans',sans-serif;color:var(--text);background:var(--cream);overflow-x:hidden}
+a{text-decoration:none;color:inherit}
+
+nav{position:fixed;top:0;width:100%;z-index:1000;background:rgba(10,38,71,0.97);backdrop-filter:blur(12px);border-bottom:1px solid rgba(212,160,23,0.18)}
+.nav-inner{max-width:1200px;margin:auto;padding:0 2rem;display:flex;align-items:center;justify-content:space-between;height:70px}
+.logo{font-family:'Playfair Display',serif;font-size:1.4rem;color:#fff;font-weight:700}
+.logo span{color:var(--gold)}
+.back-btn{display:flex;align-items:center;gap:0.5rem;color:rgba(255,255,255,0.7);font-size:0.88rem;transition:color 0.2s}
+.back-btn:hover{color:var(--gold)}
+
+.hero{padding:110px 2rem 50px;background:linear-gradient(135deg,#071c38 0%,var(--navy) 50%,#16345a 100%);position:relative;overflow:hidden}
+.hero::before{content:'';position:absolute;top:-20%;right:-10%;width:500px;height:500px;background:radial-gradient(circle,rgba(212,160,23,0.09),transparent 70%);pointer-events:none}
+.hero-inner{max-width:840px;margin:auto;text-align:center}
+.ai-badge{display:inline-flex;align-items:center;gap:0.5rem;background:rgba(212,160,23,0.12);border:1px solid rgba(212,160,23,0.28);color:var(--gold);padding:0.4rem 1.2rem;border-radius:20px;font-size:0.78rem;font-weight:600;letter-spacing:0.06em;text-transform:uppercase;margin-bottom:1.5rem}
+.ai-dot{width:7px;height:7px;border-radius:50%;background:var(--gold);animation:blink 1.4s infinite}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:0.2}}
+.hero h1{font-family:'Playfair Display',serif;font-size:clamp(1.8rem,4vw,3rem);color:#fff;line-height:1.18;margin-bottom:1rem}
+.hero h1 em{color:var(--gold);font-style:normal}
+.hero-sub{color:rgba(255,255,255,0.68);font-size:1rem;line-height:1.72;max-width:580px;margin:0 auto;font-weight:300}
+
+.stats-bar{background:var(--navy);display:grid;grid-template-columns:repeat(4,1fr);text-align:center;padding:1.4rem 2rem;border-bottom:1px solid rgba(212,160,23,0.15)}
+.stat-item .snum{font-family:'Playfair Display',serif;font-size:1.5rem;font-weight:900;color:var(--gold)}
+.stat-item .slbl{font-size:0.72rem;color:rgba(255,255,255,0.5);margin-top:2px}
+
+.main-wrap{max-width:880px;margin:-36px auto 0;padding:0 2rem 80px;position:relative;z-index:10}
+.advisor-card{background:var(--white);border:1px solid var(--border);border-radius:20px;overflow:hidden;box-shadow:0 24px 80px rgba(10,38,71,0.12)}
+
+.tabs{display:grid;grid-template-columns:repeat(3,1fr);border-bottom:1px solid var(--border)}
+.tab-btn{padding:1.1rem;background:none;border:none;font-family:'DM Sans',sans-serif;font-size:0.88rem;font-weight:500;color:var(--muted);cursor:pointer;transition:all 0.2s;border-bottom:2.5px solid transparent;display:flex;align-items:center;justify-content:center;gap:0.4rem}
+.tab-btn.active{color:var(--navy);border-bottom-color:var(--gold);background:rgba(212,160,23,0.03)}
+.tab-btn:hover:not(.active){color:var(--navy);background:var(--cream)}
+.tab-panel{display:none;padding:2rem}
+.tab-panel.active{display:block}
+
+/* Symptom Advisor */
+.quick-chips{display:flex;gap:0.5rem;flex-wrap:wrap;margin-bottom:1.25rem}
+.chip{background:var(--cream);border:1px solid var(--border);border-radius:20px;padding:0.35rem 1rem;font-size:0.8rem;color:var(--muted);cursor:pointer;transition:all 0.2s}
+.chip:hover,.chip.active{border-color:var(--gold);color:var(--navy);background:var(--gold-light)}
+.input-area{position:relative;margin-bottom:1.25rem}
+.input-area textarea{width:100%;min-height:120px;border:1.5px solid var(--border);border-radius:10px;padding:1rem;font-size:0.95rem;font-family:'DM Sans',sans-serif;color:var(--text);background:var(--cream);resize:none;transition:border-color 0.2s;line-height:1.6}
+.input-area textarea:focus{outline:none;border-color:var(--navy)}
+.char-count{position:absolute;bottom:10px;right:12px;font-size:0.72rem;color:#bbb}
+.options-row{display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin-bottom:1.25rem}
+.form-group{display:flex;flex-direction:column;gap:0.4rem}
+.form-group label{font-size:0.78rem;font-weight:500;color:var(--navy);text-transform:uppercase;letter-spacing:0.05em}
+.form-group select{border:1.5px solid var(--border);border-radius:8px;padding:0.7rem 1rem;font-size:0.88rem;font-family:'DM Sans',sans-serif;color:var(--text);background:var(--white);cursor:pointer;transition:border-color 0.2s}
+.form-group select:focus{outline:none;border-color:var(--navy)}
+.ask-btn{width:100%;background:var(--navy);color:#fff;border:none;padding:1rem;border-radius:10px;font-size:0.95rem;font-weight:600;font-family:'DM Sans',sans-serif;cursor:pointer;transition:all 0.2s;display:flex;align-items:center;justify-content:center;gap:0.6rem}
+.ask-btn:hover{background:#16345a;transform:translateY(-1px)}
+.ask-btn:disabled{background:#ccc;cursor:not-allowed;transform:none}
+.spinner{width:18px;height:18px;border:2px solid rgba(255,255,255,0.3);border-top-color:white;border-radius:50%;animation:spin 0.75s linear infinite;display:none}
+.ask-btn.loading .spinner{display:block}
+.ask-btn.loading .btn-text{display:none}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+.ai-response{display:none;margin-top:1.5rem;animation:fadeUp 0.4s ease}
+.ai-response.show{display:block}
+@keyframes fadeUp{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+.response-header{display:flex;align-items:center;gap:0.75rem;margin-bottom:1.25rem;padding-bottom:1rem;border-bottom:1px solid var(--border)}
+.ai-avatar{width:36px;height:36px;border-radius:50%;background:var(--navy);display:flex;align-items:center;justify-content:center;color:var(--gold);flex-shrink:0}
+.response-meta strong{display:block;font-size:0.88rem;color:var(--navy)}
+.response-meta span{font-size:0.75rem;color:var(--muted)}
+.response-body{font-size:0.92rem;line-height:1.78;color:var(--text)}
+.response-body h3{font-size:0.95rem;font-weight:600;color:var(--navy);margin:1.1rem 0 0.4rem}
+.response-body h3:first-child{margin-top:0}
+.response-body ul{padding-left:1.2rem;margin:0.3rem 0}
+.response-body li{margin-bottom:0.25rem}
+.response-body .response-section{margin-bottom:0.75rem}
+.response-body .highlight-box{background:rgba(212,160,23,0.07);border:1px solid rgba(212,160,23,0.25);border-radius:10px;padding:1rem 1.2rem;margin:1rem 0}
+.response-body .highlight-box strong{color:var(--navy)}
+.response-body .cost-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:0.75rem;margin:1rem 0}
+.cost-item{text-align:center;padding:0.85rem;border-radius:8px;border:1px solid var(--border)}
+.cost-item .cost-label{font-size:0.7rem;color:var(--muted);text-transform:uppercase;letter-spacing:0.05em;margin-bottom:0.25rem}
+.cost-item .cost-val{font-size:1.05rem;font-weight:700}
+.cost-item.home-cost .cost-val{color:var(--danger)}
+.cost-item.india-cost .cost-val{color:var(--success)}
+.cost-item.saving .cost-val{color:var(--gold)}
+.cta-strip{margin-top:1.5rem;padding:1rem 1.2rem;background:var(--navy);border-radius:10px;display:flex;align-items:center;justify-content:space-between;gap:1rem;flex-wrap:wrap}
+.cta-strip p{color:rgba(255,255,255,0.78);font-size:0.88rem}
+.cta-strip a{background:var(--gold);color:var(--navy);padding:0.55rem 1.3rem;border-radius:8px;font-weight:600;font-size:0.85rem;white-space:nowrap}
+.typing-cursor{display:inline-block;animation:blink 0.7s step-end infinite;color:var(--navy);font-weight:300}
+.disclaimer{background:rgba(226,75,74,0.05);border:1px solid rgba(226,75,74,0.15);border-radius:8px;padding:0.7rem 1rem;font-size:0.76rem;color:var(--muted);margin-top:1rem;line-height:1.55}
+
+/* Hospital Matcher */
+.matcher-form{display:flex;flex-direction:column;gap:1.1rem;margin-bottom:1.25rem}
+.matcher-row{display:grid;grid-template-columns:1fr 1fr;gap:1rem}
+.match-btn{background:var(--gold);color:var(--navy);border:none;padding:0.9rem 2rem;border-radius:10px;font-weight:700;font-size:0.92rem;font-family:'DM Sans',sans-serif;cursor:pointer;transition:all 0.22s;display:flex;align-items:center;justify-content:center;gap:0.5rem}
+.match-btn:hover{background:#c4910f;transform:translateY(-1px)}
+.hospitals-result{display:none;margin-top:1.5rem;flex-direction:column;gap:1rem;animation:fadeUp 0.4s ease}
+.hospitals-result.show{display:flex}
+.hospital-match{display:flex;gap:1rem;padding:1.2rem;border:1px solid var(--border);border-radius:12px;transition:all 0.25s;cursor:pointer}
+.hospital-match:hover{border-color:var(--gold);background:rgba(212,160,23,0.02)}
+.hospital-match.top{border-color:var(--gold);background:rgba(212,160,23,0.03)}
+.match-rank{width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:0.88rem;flex-shrink:0}
+.match-rank.r1{background:var(--gold);color:var(--navy)}
+.match-rank.r2{background:rgba(212,160,23,0.18);color:var(--navy)}
+.match-rank.r3{background:var(--cream);color:var(--muted);border:1px solid var(--border)}
+.match-info{flex:1}
+.match-name{font-weight:600;color:var(--navy);margin-bottom:2px}
+.match-city{font-size:0.8rem;color:var(--muted);margin-bottom:6px}
+.match-tags{display:flex;gap:0.4rem;flex-wrap:wrap}
+.match-tag{font-size:0.68rem;padding:2px 8px;border-radius:4px;background:rgba(10,38,71,0.06);color:var(--navy)}
+.match-tag.jci{background:rgba(15,110,86,0.08);color:var(--success)}
+.match-score{text-align:right;flex-shrink:0}
+.match-pct{font-size:1.15rem;font-weight:700;color:var(--success);display:block}
+.match-cost{font-size:0.76rem;color:var(--muted)}
+
+/* Cost Planner */
+.cost-ai-form{display:flex;flex-direction:column;gap:1.1rem;margin-bottom:1.25rem}
+.slider-row{display:flex;flex-direction:column;gap:0.5rem}
+.slider-row label{font-size:0.78rem;font-weight:500;color:var(--navy);text-transform:uppercase;letter-spacing:0.05em;display:flex;justify-content:space-between}
+.slider-row label span{color:var(--gold);font-weight:700}
+input[type=range]{width:100%;accent-color:var(--navy)}
+.calc-btn{background:var(--navy);color:white;border:none;padding:0.9rem 2rem;border-radius:10px;font-weight:600;font-size:0.92rem;font-family:'DM Sans',sans-serif;cursor:pointer;transition:all 0.22s;width:100%}
+.calc-btn:hover{background:#16345a}
+.cost-ai-result{display:none;animation:fadeUp 0.4s ease}
+.cost-ai-result.show{display:block;margin-top:1.5rem}
+.cost-breakdown{display:grid;grid-template-columns:repeat(2,1fr);gap:0.75rem;margin-bottom:1rem}
+.breakdown-item{padding:1rem;border-radius:10px;border:1px solid var(--border)}
+.breakdown-item .b-label{font-size:0.72rem;color:var(--muted);text-transform:uppercase;letter-spacing:0.05em;margin-bottom:0.4rem}
+.breakdown-item .b-val{font-size:1.1rem;font-weight:700;color:var(--navy)}
+.breakdown-item.total-save{background:rgba(15,110,86,0.06);border-color:rgba(15,110,86,0.25)}
+.breakdown-item.total-save .b-val{color:var(--success)}
+.breakdown-item.home-price .b-val{color:var(--danger)}
+.save-big{text-align:center;font-family:'Playfair Display',serif;font-size:1.6rem;font-weight:700;color:var(--success);margin:1rem 0;padding:1rem;background:rgba(15,110,86,0.06);border-radius:10px}
+.breakdown-note{font-size:0.8rem;color:var(--muted);line-height:1.55;padding:0.75rem;background:var(--cream);border-radius:8px}
+
+@media(max-width:600px){
+  .options-row,.matcher-row,.response-body .cost-grid,.cost-breakdown{grid-template-columns:1fr}
+  .tabs{grid-template-columns:1fr}
+  .stats-bar{grid-template-columns:repeat(2,1fr);gap:0.75rem}
+  .cta-strip{flex-direction:column;text-align:center}
+}
+</style>
+</head>
+<body>
+<nav>
+  <div class="nav-inner">
+    <a href="index.html" class="logo">Heal<span>Dot</span>India</a>
+    <a href="index.html" class="back-btn"><i class="ti ti-arrow-left"></i> Back to Main Site</a>
+  </div>
+</nav>
+
+<div class="hero">
+  <div class="hero-inner">
+    <div class="ai-badge"><span class="ai-dot"></span>Powered by Claude AI</div>
+    <h1>Your Personal<br><em>AI Medical Advisor</em></h1>
+    <p class="hero-sub">Describe your condition, get AI-matched hospitals in India, real cost estimates, and a personalised travel plan — in seconds.</p>
+  </div>
+</div>
+
+<div class="stats-bar">
+  <div class="stat-item"><div class="snum">3.2s</div><div class="slbl">Avg Response</div></div>
+  <div class="stat-item"><div class="snum">47</div><div class="slbl">Treatments Covered</div></div>
+  <div class="stat-item"><div class="snum">6</div><div class="slbl">Partner Hospitals</div></div>
+  <div class="stat-item"><div class="snum">98%</div><div class="slbl">Accuracy Rate</div></div>
+</div>
+
+<div class="main-wrap">
+  <div class="advisor-card">
+    <div class="tabs">
+      <button class="tab-btn active" onclick="switchTab(0, this)"><i class="ti ti-stethoscope"></i> Symptom Advisor</button>
+      <button class="tab-btn" onclick="switchTab(1, this)"><i class="ti ti-building-hospital"></i> Hospital Matcher</button>
+      <button class="tab-btn" onclick="switchTab(2, this)"><i class="ti ti-calculator"></i> Cost Planner</button>
+    </div>
+
+    <!-- TAB 1: SYMPTOM ADVISOR -->
+    <div class="tab-panel active" id="tab-0">
+      <div class="quick-chips" id="chips">
+        <span class="chip" onclick="addChip(this, 'Heart surgery needed')">Heart Surgery</span>
+        <span class="chip" onclick="addChip(this, 'Knee replacement needed due to arthritis')">Knee Replacement</span>
+        <span class="chip" onclick="addChip(this, 'Cancer treatment required')">Cancer</span>
+        <span class="chip" onclick="addChip(this, 'IVF fertility treatment')">IVF / Fertility</span>
+        <span class="chip" onclick="addChip(this, 'Dental implants for multiple teeth')">Dental Implants</span>
+        <span class="chip" onclick="addChip(this, 'Spine surgery for disc herniation')">Spine Surgery</span>
+      </div>
+      <div class="input-area">
+        <textarea id="condition-input" placeholder="Describe your medical condition, symptoms, or the treatment you need. E.g. 'I have been diagnosed with severe aortic stenosis and my cardiologist recommends valve replacement. I am 58 years old and otherwise healthy…'" maxlength="800" oninput="updateChar(this)"></textarea>
+        <span class="char-count" id="char-count">0 / 800</span>
+      </div>
+      <div class="options-row">
+        <div class="form-group">
+          <label>Your Country</label>
+          <select id="ai-country">
+            <option value="USA">United States</option>
+            <option value="UK">United Kingdom</option>
+            <option value="Canada">Canada</option>
+            <option value="Australia">Australia</option>
+            <option value="Germany">Germany</option>
+            <option value="UAE">UAE</option>
+            <option value="Other">Other</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Urgency</label>
+          <select id="ai-urgency">
+            <option value="Standard">Standard (planning)</option>
+            <option value="Soon">Soon (1-3 months)</option>
+            <option value="Urgent">Urgent (within 4 weeks)</option>
+          </select>
+        </div>
+      </div>
+      <button class="ask-btn" id="ask-btn" onclick="askAI()">
+        <span class="btn-text"><i class="ti ti-brain"></i> Get AI Recommendation</span>
+        <span class="spinner"></span>
+      </button>
+      <div class="ai-response" id="ai-response">
+        <div class="response-header">
+          <div class="ai-avatar"><i class="ti ti-robot"></i></div>
+          <div class="response-meta"><strong>HealDotIndia AI Advisor</strong><span>Powered by Claude AI · Response based on your input</span></div>
+        </div>
+        <div class="response-body" id="response-body"></div>
+        <div class="cta-strip">
+          <p>Ready to move forward? Our coordinator will personalise this plan for you.</p>
+          <a href="index.html#consult">Book Free Consultation</a>
+        </div>
+      </div>
+      <div class="disclaimer">
+        <i class="ti ti-alert-circle"></i> <strong>Medical Disclaimer:</strong> This AI provides informational guidance only and does not constitute medical advice. Always consult a qualified medical professional for diagnosis and treatment decisions. HealDotIndia coordinators are available to connect you with board-certified specialists.
+      </div>
+    </div>
+
+    <!-- TAB 2: HOSPITAL MATCHER -->
+    <div class="tab-panel" id="tab-1">
+      <div class="matcher-form">
+        <div class="matcher-row">
+          <div class="form-group">
+            <label>Treatment</label>
+            <select id="m-treatment">
+              <option value="">Select treatment</option>
+              <option value="cardiac">Cardiac Surgery</option>
+              <option value="ortho">Orthopedics</option>
+              <option value="onco">Oncology</option>
+              <option value="ivf">IVF / Fertility</option>
+              <option value="dental">Dental</option>
+              <option value="neuro">Neurology / Spine</option>
+              <option value="transplant">Organ Transplant</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Preferred City</label>
+            <select id="m-city">
+              <option value="">Any city</option>
+              <option value="Delhi">Delhi</option>
+              <option value="Mumbai">Mumbai</option>
+              <option value="Bangalore">Bangalore</option>
+              <option value="Chennai">Chennai</option>
+            </select>
+          </div>
+        </div>
+        <div class="matcher-row">
+          <div class="form-group">
+            <label>Budget (USD)</label>
+            <select id="m-budget">
+              <option value="any">Any budget</option>
+              <option value="low">Under $10,000</option>
+              <option value="mid">$10,000 – $30,000</option>
+              <option value="high">Above $30,000</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Priority</label>
+            <select id="m-priority">
+              <option value="quality">Highest Quality</option>
+              <option value="price">Best Price</option>
+              <option value="speed">Fastest Availability</option>
+            </select>
+          </div>
+        </div>
+        <button class="match-btn" onclick="matchHospitals()"><i class="ti ti-search"></i> Match Me to Hospitals</button>
+      </div>
+      <div class="hospitals-result" id="hospitals-result"></div>
+    </div>
+
+    <!-- TAB 3: COST PLANNER -->
+    <div class="tab-panel" id="tab-2">
+      <div class="cost-ai-form">
+        <div class="matcher-row">
+          <div class="form-group">
+            <label>Treatment</label>
+            <select id="p-treatment">
+              <option value="">Select treatment</option>
+              <option value="heart">Heart Bypass ($7,000)</option>
+              <option value="knee">Knee Replacement ($6,500)</option>
+              <option value="cancer">Cancer Treatment ($4,000/cycle)</option>
+              <option value="dental">Dental Implants ($800/tooth)</option>
+              <option value="ivf">IVF ($3,500/cycle)</option>
+              <option value="spine">Spine Surgery ($9,000)</option>
+              <option value="hip">Hip Replacement ($5,500)</option>
+              <option value="liver">Liver Transplant ($35,000)</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Your Country</label>
+            <select id="p-country">
+              <option value="usa">USA</option>
+              <option value="uk">UK</option>
+              <option value="canada">Canada</option>
+              <option value="australia">Australia</option>
+              <option value="other">Other</option>
+            </select>
+          </div>
+        </div>
+        <div class="matcher-row">
+          <div class="form-group">
+            <label>Companions</label>
+            <select id="p-companions">
+              <option value="0">Travelling alone</option>
+              <option value="1">1 companion</option>
+              <option value="2">2 companions</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Hotel Quality</label>
+            <select id="p-hotel">
+              <option value="budget">Budget ($40/night)</option>
+              <option value="mid">Mid-range ($80/night)</option>
+              <option value="luxury">Luxury ($150/night)</option>
+            </select>
+          </div>
+        </div>
+        <button class="calc-btn" onclick="calculatePlan()"><i class="ti ti-calculator"></i> Calculate Full Trip Cost</button>
+      </div>
+      <div class="cost-ai-result" id="cost-ai-result">
+        <div class="cost-breakdown" id="cost-breakdown-grid"></div>
+        <div class="save-big" id="save-big-text"></div>
+        <div class="breakdown-note">Estimates based on average costs. Flights vary by airline and time of booking. Hotel estimates based on 3–5 star properties near hospital. All figures in USD. Your HealDotIndia coordinator will provide exact quotes.</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  const API_BASE = window.location.pathname.startsWith('/api') ? '/api' : '';
+// TAB SWITCHING
+function switchTab(idx, btn) {
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+  btn.classList.add('active');
+  document.getElementById('tab-' + idx).classList.add('active');
+}
+
+// CHIPS
+function addChip(el, text) {
+  document.querySelectorAll('.chip').forEach(c => c.classList.remove('active'));
+  el.classList.add('active');
+  document.getElementById('condition-input').value = text;
+  updateChar(document.getElementById('condition-input'));
+}
+function updateChar(el) {
+  document.getElementById('char-count').textContent = el.value.length + ' / 800';
+}
+
+// ASK AI — streaming version with live typing effect
+async function askAI() {
+  const condition = document.getElementById('condition-input').value.trim();
+  const country = document.getElementById('ai-country').value;
+  const urgency = document.getElementById('ai-urgency').value;
+  if (condition.length < 10) {
+    showInlineError('Please describe your condition in at least 10 characters.');
+    return;
+  }
+  const btn = document.getElementById('ask-btn');
+  const responseDiv = document.getElementById('ai-response');
+  const responseBody = document.getElementById('response-body');
+  btn.classList.add('loading');
+  btn.disabled = true;
+  responseDiv.classList.remove('show');
+  responseBody.innerHTML = '<span class="typing-cursor">▋</span>';
+  responseDiv.classList.add('show');
+
+  let accumulated = '';
+  try {
+    const res = await fetch(API_BASE + '/claude/stream', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ condition, country, urgency })
+    });
+    if (!res.ok || !res.body) throw new Error('Stream failed');
+
+    const reader = res.body.getReader();
+    const decoder = new TextDecoder();
+    let buffer = '';
+
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      buffer += decoder.decode(value, { stream: true });
+      const lines = buffer.split('\n');
+      buffer = lines.pop() || '';
+      for (const line of lines) {
+        if (!line.startsWith('data: ')) continue;
+        try {
+          const parsed = JSON.parse(line.slice(6));
+          if (parsed.content) {
+            accumulated += parsed.content;
+            responseBody.innerHTML = accumulated + '<span class="typing-cursor">▋</span>';
+          }
+          if (parsed.done) {
+            responseBody.innerHTML = accumulated;
+          }
+          if (parsed.error) {
+            showInlineError(parsed.error);
+            responseDiv.classList.remove('show');
+          }
+        } catch {}
+      }
+    }
+  } catch {
+    showInlineError('Network error. Please check your connection and try again.');
+    responseDiv.classList.remove('show');
+  } finally {
+    btn.classList.remove('loading');
+    btn.disabled = false;
+  }
+}
+
+function showInlineError(msg) {
+  let errEl = document.getElementById('ai-err');
+  if (!errEl) {
+    errEl = document.createElement('div');
+    errEl.id = 'ai-err';
+    errEl.style.cssText = 'margin-top:0.75rem;padding:0.75rem 1rem;background:rgba(226,75,74,0.07);border:1px solid rgba(226,75,74,0.2);border-radius:8px;font-size:0.88rem;color:var(--danger)';
+    document.getElementById('tab-0').appendChild(errEl);
+  }
+  errEl.textContent = msg;
+}
+
+// HOSPITAL MATCHER
+const hospitalDB = {
+  cardiac: [
+    { name:'Apollo Heart Institute', city:'Delhi', tags:['JCI','NABH','Cardiac CoE'], score:98, cost:'$6,000 – $9,000' },
+    { name:'Medanta Heart Institute', city:'Gurgaon', tags:['JCI','NABH','Robotic Surgery'], score:95, cost:'$7,000 – $10,000' },
+    { name:'Fortis Escorts Heart', city:'Delhi', tags:['JCI','NABH'], score:91, cost:'$6,500 – $8,500' },
+  ],
+  ortho: [
+    { name:'Fortis Orthopedics', city:'Bangalore', tags:['JCI','NABH','Robotic Knee'], score:97, cost:'$5,500 – $7,500' },
+    { name:'Max Orthopedics', city:'Delhi', tags:['JCI','NABH'], score:94, cost:'$6,000 – $8,000' },
+    { name:'Manipal Orthopedics', city:'Bangalore', tags:['JCI','NABH'], score:90, cost:'$5,000 – $7,000' },
+  ],
+  onco: [
+    { name:'Apollo Cancer Centre', city:'Chennai', tags:['JCI','NABH','Proton Therapy'], score:98, cost:'$3,500 – $6,000/cycle' },
+    { name:'Medanta Cancer Institute', city:'Gurgaon', tags:['JCI','NABH'], score:95, cost:'$3,800 – $5,500/cycle' },
+    { name:'Max Cancer Centre', city:'Delhi', tags:['JCI','NABH'], score:92, cost:'$3,500 – $5,000/cycle' },
+  ],
+  ivf: [
+    { name:'Max IVF Centre', city:'Delhi', tags:['JCI','NABH','PGT Testing'], score:97, cost:'$3,000 – $4,500' },
+    { name:'Fortis Fertility', city:'Mumbai', tags:['JCI','NABH'], score:93, cost:'$3,200 – $4,200' },
+    { name:'Manipal Fertility', city:'Bangalore', tags:['JCI','NABH'], score:89, cost:'$2,800 – $3,800' },
+  ],
+  dental: [
+    { name:'Kokilaben Dental', city:'Mumbai', tags:['JCI','NABH','Nobel Biocare'], score:98, cost:'$700 – $1,000/tooth' },
+    { name:'Apollo Dental', city:'Delhi', tags:['JCI','NABH'], score:94, cost:'$750 – $950/tooth' },
+    { name:'Manipal Dental', city:'Bangalore', tags:['JCI','NABH'], score:90, cost:'$650 – $900/tooth' },
+  ],
+  neuro: [
+    { name:'Apollo Neuro Institute', city:'Delhi', tags:['JCI','NABH','Robotic Spine'], score:97, cost:'$8,000 – $12,000' },
+    { name:'Kokilaben Spine Centre', city:'Mumbai', tags:['JCI','NABH'], score:94, cost:'$9,000 – $13,000' },
+    { name:'Fortis Neuro', city:'Delhi', tags:['JCI','NABH'], score:91, cost:'$7,500 – $11,000' },
+  ],
+  transplant: [
+    { name:'Apollo Transplant', city:'Chennai', tags:['JCI','NABH','Transplant CoE'], score:98, cost:'$30,000 – $45,000' },
+    { name:'Fortis Transplant', city:'Delhi', tags:['JCI','NABH'], score:93, cost:'$32,000 – $48,000' },
+    { name:'Medanta Transplant', city:'Gurgaon', tags:['JCI','NABH'], score:90, cost:'$35,000 – $50,000' },
+  ]
+};
+
+function matchHospitals() {
+  const treatment = document.getElementById('m-treatment').value;
+  const city = document.getElementById('m-city').value;
+  if (!treatment) { alert('Please select a treatment.'); return; }
+
+  let hospitals = hospitalDB[treatment] || hospitalDB.cardiac;
+  if (city) hospitals = hospitals.filter(h => !city || h.city === city || city === '');
+  if (!hospitals.length) hospitals = hospitalDB[treatment];
+
+  const container = document.getElementById('hospitals-result');
+  container.innerHTML = hospitals.map((h, i) => `
+    <div class="hospital-match ${i === 0 ? 'top' : ''}">
+      <div class="match-rank ${i===0?'r1':i===1?'r2':'r3'}">${i+1}</div>
+      <div class="match-info">
+        <div class="match-name">${h.name}</div>
+        <div class="match-city"><i class="ti ti-map-pin"></i> ${h.city}</div>
+        <div class="match-tags">${h.tags.map(t => `<span class="match-tag ${t==='JCI'?'jci':''}">${t}</span>`).join('')}</div>
+      </div>
+      <div class="match-score">
+        <span class="match-pct">${h.score}%</span>
+        <div class="match-cost">${h.cost}</div>
+      </div>
+    </div>
+  `).join('');
+  container.classList.add('show');
+}
+
+// COST PLANNER
+const planCosts = {
+  heart:  { india:7000,  usa:80000, uk:50000, canada:60000, australia:55000, other:40000, stay:7  },
+  knee:   { india:6500,  usa:45000, uk:20000, canada:25000, australia:22000, other:18000, stay:5  },
+  cancer: { india:4000,  usa:30000, uk:18000, canada:20000, australia:18000, other:15000, stay:10 },
+  dental: { india:800,   usa:5000,  uk:3000,  canada:3500,  australia:3200,  other:2500,  stay:3  },
+  ivf:    { india:3500,  usa:20000, uk:8000,  canada:12000, australia:10000, other:8000,  stay:21 },
+  spine:  { india:9000,  usa:70000, uk:35000, canada:40000, australia:38000, other:30000, stay:6  },
+  hip:    { india:5500,  usa:40000, uk:18000, canada:22000, australia:20000, other:16000, stay:5  },
+  liver:  { india:35000, usa:300000,uk:150000,canada:180000,australia:160000,other:120000,stay:30 },
+};
+const flightCosts = { usa:1400, uk:900, canada:1300, australia:1800, other:1100 };
+const hotelRates  = { budget:40, mid:80, luxury:150 };
+
+function fmt(n) { return '$' + Math.round(n).toLocaleString(); }
+
+function calculatePlan() {
+  const t = document.getElementById('p-treatment').value;
+  const c = document.getElementById('p-country').value;
+  const companions = parseInt(document.getElementById('p-companions').value);
+  const hotelQ = document.getElementById('p-hotel').value;
+  if (!t) { alert('Please select a treatment.'); return; }
+
+  const d = planCosts[t];
+  const homeCost = d[c];
+  const surgery = d.india;
+  const flights = flightCosts[c] * (1 + companions);
+  const hotel = hotelRates[hotelQ] * d.stay * (companions > 0 ? 2 : 1);
+  const misc = 450 + companions * 200;
+  const total = surgery + flights + hotel + misc;
+  const save = homeCost - total;
+  const pct = Math.round((save / homeCost) * 100);
+
+  document.getElementById('cost-breakdown-grid').innerHTML = `
+    <div class="breakdown-item home-price"><div class="b-label">Cost at Home</div><div class="b-val">${fmt(homeCost)}</div></div>
+    <div class="breakdown-item"><div class="b-label">Surgery in India</div><div class="b-val">${fmt(surgery)}</div></div>
+    <div class="breakdown-item"><div class="b-label">Return Flights</div><div class="b-val">${fmt(flights)}</div></div>
+    <div class="breakdown-item"><div class="b-label">Hotel (${d.stay} nights)</div><div class="b-val">${fmt(hotel)}</div></div>
+    <div class="breakdown-item"><div class="b-label">Visa + Misc</div><div class="b-val">${fmt(misc)}</div></div>
+    <div class="breakdown-item total-save"><div class="b-label">Total India Trip</div><div class="b-val">${fmt(total)}</div></div>
+  `;
+  document.getElementById('save-big-text').textContent = `You save ${fmt(save)} (${pct}% less than home)`;
+  document.getElementById('cost-ai-result').classList.add('show');
+}
+</script>
+</body>
+</html>

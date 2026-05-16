@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Admin Dashboard — HealDotIndia</title>
+<meta name="robots" content="noindex, nofollow">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.19.0/tabler-icons.min.css">
+<style>
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
+:root{--navy:#0A2647;--gold:#D4A017;--cream:#FAFAF7;--white:#fff;--text:#1A1A2E;--muted:#5A6070;--border:#E8E8E0;--success:#0F6E56;--danger:#e24b4a}
+body{font-family:'DM Sans',sans-serif;color:var(--text);background:#F0F2F5;min-height:100vh}
+
+/* LOGIN */
+.login-screen{min-height:100vh;background:linear-gradient(135deg,#071c38 0%,var(--navy) 60%,#16345a 100%);display:flex;align-items:center;justify-content:center;padding:2rem}
+.login-card{background:var(--white);border-radius:20px;padding:2.5rem;width:100%;max-width:400px;box-shadow:0 24px 80px rgba(0,0,0,0.3)}
+.login-logo{font-family:'Playfair Display',serif;font-size:1.6rem;font-weight:700;color:var(--navy);text-align:center;margin-bottom:0.25rem}
+.login-logo span{color:var(--gold)}
+.login-sub{text-align:center;color:var(--muted);font-size:0.85rem;margin-bottom:2rem;font-weight:300}
+.login-field{display:flex;flex-direction:column;gap:0.4rem;margin-bottom:1rem}
+.login-field label{font-size:0.78rem;font-weight:500;color:var(--navy);text-transform:uppercase;letter-spacing:0.05em}
+.login-field input{border:1.5px solid var(--border);border-radius:8px;padding:0.8rem 1rem;font-size:0.95rem;font-family:'DM Sans',sans-serif;color:var(--text);background:var(--cream);transition:border-color 0.2s}
+.login-field input:focus{outline:none;border-color:var(--navy)}
+.login-btn{width:100%;background:var(--navy);color:white;border:none;padding:1rem;border-radius:8px;font-size:0.95rem;font-weight:600;font-family:'DM Sans',sans-serif;cursor:pointer;margin-top:0.5rem;transition:all 0.22s}
+.login-btn:hover{background:#16345a}
+.login-err{font-size:0.85rem;color:var(--danger);text-align:center;margin-top:0.75rem;min-height:1.2em}
+.login-hint{text-align:center;font-size:0.75rem;color:var(--muted);margin-top:1rem;font-weight:300}
+
+/* DASHBOARD */
+.dashboard{display:none;min-height:100vh}
+.dash-nav{background:var(--navy);padding:0 2rem;height:64px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:100}
+.dash-logo{font-family:'Playfair Display',serif;font-size:1.3rem;color:white;font-weight:700}
+.dash-logo span{color:var(--gold)}
+.dash-actions{display:flex;gap:0.75rem;align-items:center}
+.dash-btn{background:rgba(255,255,255,0.08);color:rgba(255,255,255,0.75);border:none;padding:0.5rem 1rem;border-radius:7px;font-size:0.82rem;cursor:pointer;font-family:'DM Sans',sans-serif;display:flex;align-items:center;gap:0.4rem;transition:all 0.2s}
+.dash-btn:hover{background:rgba(255,255,255,0.15);color:white}
+.logout-btn{background:rgba(226,75,74,0.15);color:#f87171;border:none;padding:0.5rem 1rem;border-radius:7px;font-size:0.82rem;cursor:pointer;font-family:'DM Sans',sans-serif;display:flex;align-items:center;gap:0.4rem;transition:all 0.2s}
+.logout-btn:hover{background:rgba(226,75,74,0.25)}
+
+.dash-body{padding:2rem;max-width:1300px;margin:auto}
+
+/* STATS */
+.stats-row{display:grid;grid-template-columns:repeat(4,1fr);gap:1rem;margin-bottom:2rem}
+.stat-card{background:var(--white);border:1px solid var(--border);border-radius:12px;padding:1.25rem 1.5rem;display:flex;align-items:center;gap:1rem}
+.stat-icon{width:44px;height:44px;border-radius:10px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.stat-icon.navy{background:rgba(10,38,71,0.08);color:var(--navy)}
+.stat-icon.gold{background:rgba(212,160,23,0.1);color:var(--gold)}
+.stat-icon.green{background:rgba(15,110,86,0.08);color:var(--success)}
+.stat-icon.red{background:rgba(226,75,74,0.08);color:var(--danger)}
+.stat-icon i{font-size:1.3rem}
+.stat-num{font-family:'Playfair Display',serif;font-size:1.8rem;font-weight:700;color:var(--navy);line-height:1}
+.stat-lbl{font-size:0.75rem;color:var(--muted);font-weight:400;margin-top:2px}
+
+/* TABLE */
+.table-card{background:var(--white);border:1px solid var(--border);border-radius:14px;overflow:hidden}
+.table-toolbar{padding:1.25rem 1.5rem;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;gap:1rem;flex-wrap:wrap}
+.toolbar-title{font-family:'Playfair Display',serif;font-size:1.1rem;color:var(--navy);font-weight:700}
+.toolbar-actions{display:flex;gap:0.75rem;align-items:center}
+.search-input{border:1.5px solid var(--border);border-radius:8px;padding:0.55rem 1rem 0.55rem 2.2rem;font-size:0.85rem;font-family:'DM Sans',sans-serif;color:var(--text);background:var(--cream);width:220px;transition:border-color 0.2s}
+.search-input:focus{outline:none;border-color:var(--navy)}
+.search-wrap{position:relative}
+.search-wrap i{position:absolute;left:0.7rem;top:50%;transform:translateY(-50%);color:var(--muted);font-size:0.9rem}
+.export-btn{background:var(--gold);color:var(--navy);border:none;padding:0.6rem 1.1rem;border-radius:8px;font-size:0.82rem;font-weight:600;cursor:pointer;font-family:'DM Sans',sans-serif;display:flex;align-items:center;gap:0.4rem;transition:all 0.22s}
+.export-btn:hover{background:#c4910f}
+.table-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse}
+thead tr{background:#F8F9FB;border-bottom:1px solid var(--border)}
+th{padding:0.85rem 1rem;text-align:left;font-size:0.72rem;color:var(--muted);font-weight:500;text-transform:uppercase;letter-spacing:0.06em;white-space:nowrap}
+tbody tr{border-bottom:1px solid var(--border);transition:background 0.2s}
+tbody tr:last-child{border:none}
+tbody tr:hover{background:#FAFAFA}
+td{padding:1rem;font-size:0.88rem;color:var(--text);vertical-align:middle}
+.td-name{font-weight:600;color:var(--navy)}
+.td-country{display:flex;align-items:center;gap:0.4rem;color:var(--muted)}
+.td-date{color:var(--muted);font-size:0.82rem}
+.status-badge{display:inline-flex;align-items:center;padding:4px 10px;border-radius:20px;font-size:0.72rem;font-weight:600}
+.status-badge.New{background:rgba(10,38,71,0.07);color:var(--navy)}
+.status-badge.Contacted{background:rgba(212,160,23,0.12);color:#9a7410}
+.status-badge.Booked{background:rgba(15,110,86,0.1);color:var(--success)}
+.status-select{border:1px solid var(--border);border-radius:6px;padding:0.3rem 0.5rem;font-size:0.78rem;font-family:'DM Sans',sans-serif;color:var(--text);background:var(--white);cursor:pointer;transition:border-color 0.2s}
+.status-select:focus{outline:none;border-color:var(--navy)}
+.no-data{text-align:center;padding:3rem;color:var(--muted);font-size:0.95rem}
+.table-footer{padding:1rem 1.5rem;border-top:1px solid var(--border);font-size:0.8rem;color:var(--muted)}
+
+@media(max-width:900px){.stats-row{grid-template-columns:1fr 1fr}}
+@media(max-width:600px){.stats-row{grid-template-columns:1fr}.table-toolbar{flex-direction:column;align-items:flex-start}}
+</style>
+</head>
+<body>
+
+<!-- LOGIN -->
+<div class="login-screen" id="login-screen">
+  <div class="login-card">
+    <div class="login-logo">Heal<span>Dot</span>India</div>
+    <div class="login-sub">Admin Portal — Authorised Access Only</div>
+    <form onsubmit="doLogin(event)">
+      <div class="login-field"><label>Username</label><input type="text" id="l-user" placeholder="admin" autocomplete="username"></div>
+      <div class="login-field"><label>Password</label><input type="password" id="l-pass" placeholder="••••••••" autocomplete="current-password"></div>
+      <button type="submit" class="login-btn"><i class="ti ti-lock-open"></i> Sign In</button>
+      <div class="login-err" id="login-err"></div>
+    </form>
+    <div class="login-hint">Default: admin / admin123</div>
+  </div>
+</div>
+
+<!-- DASHBOARD -->
+<div class="dashboard" id="dashboard">
+  <nav class="dash-nav">
+    <div class="dash-logo">Heal<span>Dot</span>India <span style="font-family:'DM Sans';font-size:0.78rem;opacity:0.5;font-weight:300;margin-left:0.5rem">Admin</span></div>
+    <div class="dash-actions">
+      <button class="dash-btn" onclick="loadData()"><i class="ti ti-refresh"></i> Refresh</button>
+      <button class="dash-btn export-btn" onclick="exportCSV()"><i class="ti ti-download"></i> Export CSV</button>
+      <button class="logout-btn" onclick="logout()"><i class="ti ti-logout"></i> Sign Out</button>
+    </div>
+  </nav>
+  <div class="dash-body">
+    <div class="stats-row" id="stats-row">
+      <div class="stat-card"><div class="stat-icon navy"><i class="ti ti-inbox"></i></div><div><div class="stat-num" id="s-total">—</div><div class="stat-lbl">Total Requests</div></div></div>
+      <div class="stat-card"><div class="stat-icon gold"><i class="ti ti-clock"></i></div><div><div class="stat-num" id="s-new">—</div><div class="stat-lbl">New (Pending)</div></div></div>
+      <div class="stat-card"><div class="stat-icon green"><i class="ti ti-check"></i></div><div><div class="stat-num" id="s-booked">—</div><div class="stat-lbl">Consultations Booked</div></div></div>
+      <div class="stat-card"><div class="stat-icon navy"><i class="ti ti-phone"></i></div><div><div class="stat-num" id="s-contacted">—</div><div class="stat-lbl">Contacted</div></div></div>
+    </div>
+    <div class="table-card">
+      <div class="table-toolbar">
+        <div class="toolbar-title"><i class="ti ti-clipboard-list"></i> Consultation Requests</div>
+        <div class="toolbar-actions">
+          <div class="search-wrap"><i class="ti ti-search"></i><input class="search-input" id="search-input" type="text" placeholder="Search by name, country…" oninput="filterTable()"></div>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>#</th><th>Name</th><th>Country</th><th>Treatment</th><th>Date Submitted</th><th>Travel Date</th><th>Budget</th><th>Status</th>
+            </tr>
+          </thead>
+          <tbody id="table-body"></tbody>
+        </table>
+        <div id="no-data" class="no-data" style="display:none"><i class="ti ti-inbox" style="font-size:2rem;display:block;margin-bottom:0.5rem;opacity:0.3"></i>No consultations yet</div>
+      </div>
+      <div class="table-footer" id="table-footer">Loading…</div>
+    </div>
+  </div>
+</div>
+
+<script>
+  const API_BASE = window.location.pathname.startsWith('/api') ? '/api' : '';
+let TOKEN = localStorage.getItem('hdi_admin_token') || '';
+let ALL_DATA = [];
+
+// Auto-login if token present
+if (TOKEN) tryDashboard();
+
+async function doLogin(e) {
+  e.preventDefault();
+  const user = document.getElementById('l-user').value;
+  const pass = document.getElementById('l-pass').value;
+  document.getElementById('login-err').textContent = '';
+
+  try {
+    const res = await fetch(API_BASE + '/admin/login', {
+      method: 'POST', headers: {'Content-Type':'application/json'},
+      body: JSON.stringify({ username: user, password: pass })
+    });
+    const data = await res.json();
+    if (data.success && data.token) {
+      TOKEN = data.token;
+      localStorage.setItem('hdi_admin_token', TOKEN);
+      showDashboard();
+    } else {
+      document.getElementById('login-err').textContent = data.error || 'Invalid credentials.';
+    }
+  } catch {
+    document.getElementById('login-err').textContent = 'Network error. Please try again.';
+  }
+}
+
+async function tryDashboard() {
+  try {
+    const res = await fetch(API_BASE + '/admin/consultations', { headers: {'Authorization': 'Bearer ' + TOKEN} });
+    if (res.ok) { showDashboard(); } else { logout(); }
+  } catch { logout(); }
+}
+
+function showDashboard() {
+  document.getElementById('login-screen').style.display = 'none';
+  document.getElementById('dashboard').style.display = 'block';
+  loadData();
+  setInterval(loadData, 30000);
+}
+
+async function loadData() {
+  try {
+    const res = await fetch(API_BASE + '/admin/consultations', { headers: {'Authorization': 'Bearer ' + TOKEN} });
+    if (res.status === 401) { logout(); return; }
+    const data = await res.json();
+    ALL_DATA = data.data || [];
+    renderTable(ALL_DATA);
+    updateStats(ALL_DATA);
+  } catch {
+    document.getElementById('table-footer').textContent = 'Failed to load data.';
+  }
+}
+
+function updateStats(rows) {
+  document.getElementById('s-total').textContent = rows.length;
+  document.getElementById('s-new').textContent = rows.filter(r => r.status === 'New').length;
+  document.getElementById('s-booked').textContent = rows.filter(r => r.status === 'Consultation Booked').length;
+  document.getElementById('s-contacted').textContent = rows.filter(r => r.status === 'Contacted').length;
+}
+
+function renderTable(rows) {
+  const tbody = document.getElementById('table-body');
+  const noData = document.getElementById('no-data');
+  if (!rows.length) {
+    tbody.innerHTML = '';
+    noData.style.display = 'block';
+    document.getElementById('table-footer').textContent = 'No records found.';
+    return;
+  }
+  noData.style.display = 'none';
+  tbody.innerHTML = rows.map(r => {
+    const statusClass = r.status === 'Consultation Booked' ? 'Booked' : r.status.replace(' ', '');
+    const dateStr = r.created_at ? r.created_at.substring(0, 10) : '—';
+    return `<tr id="row-${r.id}">
+      <td style="color:var(--muted);font-size:0.78rem">#${r.id}</td>
+      <td>
+        <div class="td-name">${esc(r.name)}</div>
+        <div style="font-size:0.78rem;color:var(--muted)">${esc(r.email)}</div>
+        ${r.phone ? `<div style="font-size:0.75rem;color:var(--muted)">${esc(r.phone)}</div>` : ''}
+      </td>
+      <td><div class="td-country"><i class="ti ti-world"></i>${esc(r.country || '—')}</div></td>
+      <td><div style="font-weight:500">${esc(r.treatment || '—')}</div><div style="font-size:0.75rem;color:var(--muted);max-width:160px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(r.condition || '')}</div></td>
+      <td class="td-date">${dateStr}</td>
+      <td class="td-date">${esc(r.travel_date || '—')}</td>
+      <td style="font-size:0.82rem">${esc(r.budget || '—')}</td>
+      <td>
+        <select class="status-select" onchange="updateStatus(${r.id}, this.value)">
+          <option ${r.status==='New'?'selected':''}>New</option>
+          <option ${r.status==='Contacted'?'selected':''}>Contacted</option>
+          <option ${r.status==='Consultation Booked'?'selected':''}>Consultation Booked</option>
+        </select>
+      </td>
+    </tr>`;
+  }).join('');
+  document.getElementById('table-footer').textContent = `Showing ${rows.length} of ${ALL_DATA.length} records`;
+}
+
+function esc(s) {
+  return String(s ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+async function updateStatus(id, status) {
+  try {
+    const res = await fetch(`${API_BASE}/admin/consultations/${id}`, {
+      method: 'PATCH', headers: {'Content-Type':'application/json','Authorization':'Bearer ' + TOKEN},
+      body: JSON.stringify({ status })
+    });
+    if (res.ok) {
+      const row = ALL_DATA.find(r => r.id === id);
+      if (row) row.status = status;
+      updateStats(ALL_DATA);
+    }
+  } catch { }
+}
+
+function filterTable() {
+  const q = document.getElementById('search-input').value.toLowerCase();
+  if (!q) { renderTable(ALL_DATA); return; }
+  const filtered = ALL_DATA.filter(r =>
+    (r.name||'').toLowerCase().includes(q) ||
+    (r.country||'').toLowerCase().includes(q) ||
+    (r.treatment||'').toLowerCase().includes(q) ||
+    (r.email||'').toLowerCase().includes(q)
+  );
+  renderTable(filtered);
+}
+
+function exportCSV() {
+  window.location.href = '/api/admin/export?token=' + encodeURIComponent(TOKEN);
+}
+
+function logout() {
+  localStorage.removeItem('hdi_admin_token');
+  TOKEN = '';
+  document.getElementById('dashboard').style.display = 'none';
+  document.getElementById('login-screen').style.display = 'flex';
+}
+</script>
+</body>
+</html>
